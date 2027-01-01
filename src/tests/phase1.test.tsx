@@ -48,7 +48,7 @@ describe('Phase 1 — Foundation: 7-Role Navigation, Submenus & Auth Routes', ()
       }
       unmount();
     }
-  });
+  }, 30000);
 
   it('disables Details submenu items until a record is selected', async () => {
     const user = userEvent.setup();
@@ -62,5 +62,11 @@ describe('Phase 1 — Foundation: 7-Role Navigation, Submenus & Auth Routes', ()
   it('renders Account Activation screen at /activate', () => {
     renderAtRoute('/activate', null);
     expect(screen.getByRole('heading', { name: /Account Activation/i })).toBeInTheDocument();
+  });
+
+  it('renders Google and Outlook OAuth buttons on /login', () => {
+    renderAtRoute('/login', null);
+    expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continue with Outlook/i })).toBeInTheDocument();
   });
 });

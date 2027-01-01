@@ -92,10 +92,11 @@ const AuthCardShell: React.FC<{
 );
 
 export const SignInScreen: React.FC = () => {
-  const { signIn, switchDemoRole } = useAuth();
+  const { signIn, signInWithOAuth, switchDemoRole } = useAuth();
   const navigate = useNavigate();
   const [showPwd, setShowPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [oauthPending, setOauthPending] = useState<'google' | 'outlook' | null>(null);
 
   const {
     register,
@@ -186,10 +187,65 @@ export const SignInScreen: React.FC = () => {
           <Link to="/otp-verify">OTP (TBC)</Link>
         </div>
 
-        <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting}>
+        <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || Boolean(oauthPending)}>
           <Lock size={16} /> {isSubmitting ? 'Verifying...' : 'Sign In'}
         </button>
       </form>
+
+      {/* OAuth Providers (Google & Outlook / Microsoft) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+          <div style={{ flex: 1, height: 1, backgroundColor: 'var(--color-divider)' }} />
+          <span>Or continue with</span>
+          <div style={{ flex: 1, height: 1, backgroundColor: 'var(--color-divider)' }} />
+        </div>
+
+        <div className="sc-kv-grid">
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={isSubmitting || Boolean(oauthPending)}
+            onClick={async () => {
+              setAuthError(null);
+              setOauthPending('google');
+              const err = await signInWithOAuth('google');
+              setOauthPending(null);
+              if (err) setAuthError(err);
+              else navigate('/overview');
+            }}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.91 6.72-4.91Z" />
+            </svg>
+            {oauthPending === 'google' ? 'Connecting...' : 'Continue with Google'}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={isSubmitting || Boolean(oauthPending)}
+            onClick={async () => {
+              setAuthError(null);
+              setOauthPending('outlook');
+              const err = await signInWithOAuth('outlook');
+              setOauthPending(null);
+              if (err) setAuthError(err);
+              else navigate('/overview');
+            }}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#0078D4" d="M1 3.5 10.5 2v9.5H1V3.5Zm10.5-1.7L23 0v11.5H11.5V1.8ZM1 12.5h9.5V22L1 20.5v-8Zm10.5 0H23V24l-11.5-1.8v-9.7Z" />
+            </svg>
+            {oauthPending === 'outlook' ? 'Connecting...' : 'Continue with Outlook'}
+          </button>
+        </div>
+        <div style={{ fontSize: 11.5, color: 'var(--color-text-secondary)', textAlign: 'center' }}>
+          OAuth runs in Simulated Demo Mode until backend OIDC client configuration is connected.
+        </div>
+      </div>
 
       <div className="sc-card-alt" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-secondary)' }}>

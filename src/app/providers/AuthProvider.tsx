@@ -12,7 +12,7 @@ import type {
   PatientStaffAssignment,
   RoleId,
 } from '../../types/domain';
-import { mockAuthService } from '../../services/auth/authService';
+import { mockAuthService, type OAuthProvider } from '../../services/auth/authService';
 import {
   DEMO_ALERTS,
   DEMO_DEVICE_ASSOCIATIONS,
@@ -46,6 +46,7 @@ interface AuthContextValue {
   sessionExpired: boolean;
   setSessionExpired: (v: boolean) => void;
   signIn: (email: string, password: string) => Promise<string | null>;
+  signInWithOAuth: (provider: OAuthProvider) => Promise<string | null>;
   switchDemoRole: (role: RoleId) => void;
   signOut: () => Promise<void>;
   theme: ThemeMode;
@@ -98,7 +99,7 @@ export const AuthProvider: React.FC<{
   initialFamilyLinks?: FamilyPatientLink[];
   children: React.ReactNode;
 }> = ({
-  initialUser = DEMO_PERSONAS.doctor,
+  initialUser = null,
   initialFamilyLinks = DEMO_FAMILY_LINKS,
   children,
 }) => {
@@ -161,6 +162,21 @@ export const AuthProvider: React.FC<{
       type: 'success',
       title: 'Signed in (Demo)',
       message: `Authenticated as ${res.data.name}.`,
+    });
+    return null;
+  };
+
+  const signInWithOAuth = async (provider: OAuthProvider): Promise<string | null> => {
+    const res = await mockAuthService.signInWithOAuth(provider);
+    if (!res.ok || !res.data) {
+      return res.error?.message ?? 'OAuth authentication failed.';
+    }
+    setUser(res.data);
+    setSessionExpired(false);
+    pushToast({
+      type: 'info',
+      title: `Simulated ${provider === 'google' ? 'Google' : 'Outlook'} OAuth (Demo)`,
+      message: `Signed in as ${res.data.name}. Configure backend OIDC for production.`,
     });
     return null;
   };
@@ -241,6 +257,7 @@ export const AuthProvider: React.FC<{
         sessionExpired,
         setSessionExpired,
         signIn,
+        signInWithOAuth,
         switchDemoRole,
         signOut,
         theme,

@@ -6,8 +6,11 @@ export interface SignInCredentials {
   password: string;
 }
 
+export type OAuthProvider = 'google' | 'outlook';
+
 export interface AuthService {
   signIn(credentials: SignInCredentials): Promise<ApiResponse<AuthUser>>;
+  signInWithOAuth(provider: OAuthProvider): Promise<ApiResponse<AuthUser>>;
   signInDemoRole(role: RoleId): Promise<ApiResponse<AuthUser>>;
   requestRecovery(email: string): Promise<ApiResponse<{ message: string }>>;
   verifyOtp(code: string): Promise<ApiResponse<{ verified: boolean }>>;
@@ -50,6 +53,13 @@ export const mockAuthService: AuthService = {
     }
 
     return { ok: true, data: matched, isSimulatedDemo: true };
+  },
+
+  async signInWithOAuth(provider) {
+    await new Promise((r) => setTimeout(r, 250));
+    const demoUser =
+      provider === 'google' ? DEMO_PERSONAS.patient : DEMO_PERSONAS.doctor;
+    return { ok: true, data: demoUser, isSimulatedDemo: true };
   },
 
   async signInDemoRole(role) {

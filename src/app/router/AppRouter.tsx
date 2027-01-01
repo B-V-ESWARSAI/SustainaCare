@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { RequireAuth, RequirePermission } from '../../permissions/route-guards';
 import { AppLayout } from '../layouts/AppLayout';
 import {
@@ -10,6 +10,7 @@ import {
   SessionExpiredScreen,
   SignInScreen,
 } from '../../features/auth/AuthScreens';
+import { PublicLandingPage } from '../../features/landing/PublicLandingPage';
 import { OverviewPage } from '../../features/dashboard/OverviewPage';
 import { HealthPage } from '../../features/health/HealthPage';
 import { HealthTrendsPage } from '../../features/health/HealthTrendsPage';
@@ -353,7 +354,7 @@ export const AppRouter: React.FC = () => (
       }
     />
 
-    <Route path="/" element={<Navigate to="/overview" replace />} />
+    <Route path="/" element={<PublicLandingPage />} />
     <Route
       path="*"
       element={
